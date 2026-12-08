@@ -1,0 +1,149 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.StudySetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+
+            <!-- 画面上部ヘッダー -->
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock Text="学習セット"
+                               Style="{StaticResource PageTitleTextStyle}" />
+                    <TextBlock Text="自分だけの学習教材を管理できます。"
+                               Style="{StaticResource PageDescriptionTextStyle}"
+                               Margin="0,8,0,0" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="新しい学習セット"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding CreateStudySetCommand}"
+                        ToolTip="新しい学習セットを作成"
+                        VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 読み込み中状態 -->
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="読み込み中..."
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="学習セットの一覧を取得しています。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                    <ProgressBar IsIndeterminate="True"
+                                 Height="4"
+                                 Margin="0,16,0,0"
+                                 Foreground="{DynamicResource AccentBrush}"
+                                 Background="{DynamicResource BorderBrushDefault}"
+                                 BorderThickness="0" />
+                </StackPanel>
+            </Border>
+
+            <!-- エラー状態 -->
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="エラーが発生しました"
+                               Style="{StaticResource CardTitleTextStyle}"
+                               Foreground="{DynamicResource DangerBrush}" />
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                    <Button Content="再読み込み"
+                            Command="{Binding ReloadCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,16,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- 空状態 -->
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="まだ学習セットがありません。"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="新しい学習セットを作成して、学習を始めましょう。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                    <Button Content="新しい学習セット"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding CreateStudySetCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,20,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- 学習セット一覧 -->
+            <ItemsControl ItemsSource="{Binding StudySets}"
+                          Visibility="{Binding ShowContentList, Converter={StaticResource BoolToVisibilityConverter}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorderStyle}"
+                                Width="310"
+                                Padding="20"
+                                Margin="0,0,16,16">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0"
+                                           Text="{Binding Name}"
+                                           Style="{StaticResource CardTitleTextStyle}"
+                                           TextWrapping="Wrap" />
+
+                                <TextBlock Grid.Row="1"
+                                           Text="{Binding Description}"
+                                           Style="{StaticResource CardBodyTextStyle}"
+                                           Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibilityConverter}}"
+                                           MaxHeight="72"
+                                           TextTrimming="CharacterEllipsis" />
+
+                                <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                                    <TextBlock Text="{Binding CreatedAtDisplay}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding UpdatedAtDisplay}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="3"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,16,0,0">
+                                    <Button Content="編集"
+                                            Command="{Binding DataContext.EditStudySetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="この学習セットを編集"
+                                            MinWidth="72"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="削除"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Command="{Binding DataContext.DeleteStudySetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="この学習セットを削除"
+                                            MinWidth="72" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,52 @@
+<Window x:Class="Taneiro.App.Views.Dialogs.ConfirmDeleteDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="学習セットの削除"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource AppBackgroundBrush}">
+    <Border Padding="24">
+        <StackPanel>
+            <TextBlock Text="この学習セットを削除しますか？"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       TextWrapping="Wrap" />
+
+            <Border Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDefault}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12"
+                    Margin="0,14,0,14">
+                <TextBlock x:Name="TargetNameTextBlock"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <TextBlock Text="削除したデータは元に戻せません。"
+                       FontSize="14"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" />
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,24,0,0">
+                <Button Content="キャンセル"
+                        IsCancel="True"
+                        MinWidth="96"
+                        Margin="0,0,10,0" />
+                <Button Content="削除"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Click="OnDeleteClick"
+                        MinWidth="96" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
+

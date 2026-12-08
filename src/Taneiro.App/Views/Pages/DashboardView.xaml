@@ -1,0 +1,26 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+            <TextBlock Text="ホーム"
+                       Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="今日の学習状況や概要を表示するホーム画面です。"
+                       Style="{StaticResource PageDescriptionTextStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="今日の学習"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="{Binding StudySetCountText}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"
+                               Margin="0,12,0,0" />
+                    <TextBlock Text="学習データはまだありません。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

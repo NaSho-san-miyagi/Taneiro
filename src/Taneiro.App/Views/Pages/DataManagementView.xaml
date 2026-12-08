@@ -1,0 +1,21 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.DataManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+            <TextBlock Text="データ管理"
+                       Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="学習データのインポート・エクスポートや管理を行う画面です。"
+                       Style="{StaticResource PageDescriptionTextStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="データ操作"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="データ管理機能は今後のフェーズで実装予定です。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

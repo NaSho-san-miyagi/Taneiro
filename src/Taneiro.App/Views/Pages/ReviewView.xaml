@@ -1,0 +1,21 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.ReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+            <TextBlock Text="復習"
+                       Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="復習対象のアイテムを確認して学習を進める画面です。"
+                       Style="{StaticResource PageDescriptionTextStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="復習キュー"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="現在、復習対象のアイテムはありません。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

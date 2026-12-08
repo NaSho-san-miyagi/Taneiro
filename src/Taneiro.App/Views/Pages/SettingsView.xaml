@@ -1,0 +1,42 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:Taneiro.App.Services">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+            <TextBlock Text="設定"
+                       Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="アプリケーションの各種設定を変更する画面です。"
+                       Style="{StaticResource PageDescriptionTextStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="外観"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="アプリケーションの表示テーマを変更します。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+
+                    <TextBlock Text="テーマ"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               Margin="0,20,0,8" />
+
+                    <StackPanel>
+                        <RadioButton Content="ライト"
+                                     GroupName="ThemeMode"
+                                     IsChecked="{Binding IsLightTheme, Mode=OneWay}"
+                                     Command="{Binding ChangeThemeCommand}"
+                                     CommandParameter="{x:Static services:ThemeMode.Light}"
+                                     Margin="0,0,0,4" />
+                        <RadioButton Content="ダーク"
+                                     GroupName="ThemeMode"
+                                     IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
+                                     Command="{Binding ChangeThemeCommand}"
+                                     CommandParameter="{x:Static services:ThemeMode.Dark}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

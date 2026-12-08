@@ -1,0 +1,21 @@
+<UserControl x:Class="Taneiro.App.Views.Pages.AnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
+        <StackPanel Style="{StaticResource PageContainerStyle}">
+            <TextBlock Text="学習分析"
+                       Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock Text="学習履歴や定着度の統計を確認する画面です。"
+                       Style="{StaticResource PageDescriptionTextStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="学習サマリー"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="分析できる学習履歴はまだありません。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

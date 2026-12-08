@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/Taneiro.App/Taneiro.App.csproj" Id="a9b00e76-fa41-495c-93d9-6e219266e797" />
+  <Project Path="src/Taneiro.Application/Taneiro.Application.csproj" Id="f0130b8b-cedf-43b6-8488-e1a0f28252b5" />
+  <Project Path="src/Taneiro.Domain/Taneiro.Domain.csproj" Id="9a8ef60b-6b1b-480f-ad49-d2f177da03be" />
+  <Project Path="src/Taneiro.Infrastructure/Taneiro.Infrastructure.csproj" Id="5a1da937-a55f-4405-883a-1042f553dee1" />
+  <Project Path="tests/Taneiro.Application.Tests/Taneiro.Application.Tests.csproj" Id="ab3efc45-3b0f-47f0-8501-5469f316c8c1" />
+  <Project Path="tests/Taneiro.Domain.Tests/Taneiro.Domain.Tests.csproj" Id="e099f2b1-c858-49b1-89d1-1002668128bf" />
+  <Project Path="tests/Taneiro.Infrastructure.Tests/Taneiro.Infrastructure.Tests.csproj" Id="06b7913d-056c-4aee-aa77-20cffb074231" />
+</Solution>
