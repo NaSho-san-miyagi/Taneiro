@@ -3,7 +3,8 @@ namespace Taneiro.Application.Common;
 public enum OperationErrorKind
 {
     Validation,
-    NotFound
+    NotFound,
+    Conflict
 }
 
 /// <summary>
@@ -35,5 +36,8 @@ public sealed class Result<T>
 
     public static Result<T> NotFound(string message) =>
         new(false, default, OperationErrorKind.NotFound, message);
+
+    public static Result<T> Conflict(string message) =>
+        new(false, default, OperationErrorKind.Conflict, message);
 }
 

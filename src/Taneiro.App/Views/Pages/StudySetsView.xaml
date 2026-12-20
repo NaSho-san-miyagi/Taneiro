@@ -19,12 +19,18 @@
                                Margin="0,8,0,0" />
                 </StackPanel>
 
-                <Button Grid.Column="1"
-                        Content="新しい学習セット"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Command="{Binding CreateStudySetCommand}"
-                        ToolTip="新しい学習セットを作成"
-                        VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Button Content="カテゴリ管理"
+                            Command="{Binding ManageCategoriesCommand}"
+                            ToolTip="標準・独自カテゴリを管理"
+                            Margin="0,0,10,0" />
+                    <Button Content="新しい学習セット"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding CreateStudySetCommand}"
+                            ToolTip="新しい学習セットを作成" />
+                </StackPanel>
             </Grid>
 
             <!-- 読み込み中状態 -->
@@ -94,24 +100,65 @@
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0"
+                                <!-- カテゴリバッジ -->
+                                <Border Grid.Row="0"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="6"
+                                        Padding="8,3"
+                                        Margin="0,0,0,10">
+                                    <Border.Style>
+                                        <Style TargetType="{x:Type Border}">
+                                            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasCategory}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding CategoryDisplay}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasCategory}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+
+                                <TextBlock Grid.Row="1"
                                            Text="{Binding Name}"
                                            Style="{StaticResource CardTitleTextStyle}"
                                            TextWrapping="Wrap" />
 
-                                <TextBlock Grid.Row="1"
+                                <TextBlock Grid.Row="2"
                                            Text="{Binding Description}"
                                            Style="{StaticResource CardBodyTextStyle}"
                                            Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibilityConverter}}"
                                            MaxHeight="72"
                                            TextTrimming="CharacterEllipsis" />
 
-                                <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                                <TextBlock Grid.Row="3"
+                                           Text="{Binding SettingsSummaryDisplay}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,12,0,0"
+                                           TextWrapping="Wrap" />
+
+                                <StackPanel Grid.Row="4" Margin="0,10,0,0">
                                     <TextBlock Text="{Binding CreatedAtDisplay}"
                                                FontSize="12"
                                                Foreground="{DynamicResource TextMutedBrush}" />
@@ -121,7 +168,7 @@
                                                Margin="0,2,0,0" />
                                 </StackPanel>
 
-                                <StackPanel Grid.Row="3"
+                                <StackPanel Grid.Row="5"
                                             Orientation="Horizontal"
                                             HorizontalAlignment="Right"
                                             Margin="0,16,0,0">

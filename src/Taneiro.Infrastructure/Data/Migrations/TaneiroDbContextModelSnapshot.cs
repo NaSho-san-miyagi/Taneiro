@@ -17,9 +17,47 @@ namespace Taneiro.Infrastructure.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("Taneiro.Domain.Entities.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Categories", (string)null);
+                });
+
             modelBuilder.Entity("Taneiro.Domain.Entities.StudySet", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CategoryId")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -39,10 +77,53 @@ namespace Taneiro.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("StudySets", (string)null);
+                });
+
+            modelBuilder.Entity("Taneiro.Domain.Entities.StudySet", b =>
+                {
+                    b.HasOne("Taneiro.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.OwnsOne("Taneiro.Domain.ValueObjects.StudySettings", "Settings", b1 =>
+                        {
+                            b1.Property<Guid>("StudySetId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<int>("DefaultQuestionCount")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER")
+                                .HasDefaultValue(10)
+                                .HasColumnName("DefaultQuestionCount");
+
+                            b1.Property<int>("QuestionOrder")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER")
+                                .HasDefaultValue(0)
+                                .HasColumnName("QuestionOrder");
+
+                            b1.Property<int?>("TimeLimitSeconds")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("TimeLimitSeconds");
+
+                            b1.HasKey("StudySetId");
+
+                            b1.ToTable("StudySets");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StudySetId");
+                        });
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Settings")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
     }
 }
-

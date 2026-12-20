@@ -37,6 +37,19 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="カテゴリ管理"
+                               Style="{StaticResource CardTitleTextStyle}" />
+                    <TextBlock Text="標準カテゴリの一覧確認や、独自カテゴリの追加・編集・削除を行います。"
+                               Style="{StaticResource CardBodyTextStyle}" />
+                    <Button Content="カテゴリ管理を開く"
+                            Command="{Binding OpenCategoryManagerCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,16,0,0" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -2,6 +2,7 @@ using Taneiro.Application.Common;
 using Taneiro.Application.Repositories;
 using Taneiro.Application.UseCases.StudySets;
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.ValueObjects;
 
 namespace Taneiro.Application.Tests;
 
@@ -193,6 +194,25 @@ public sealed class StudySetUseCasesTests
             }
 
             existing.Update(name, description);
+            return Task.FromResult<StudySet?>(existing);
+        }
+
+        public Task<StudySet?> UpdateAsync(
+            Guid id,
+            string name,
+            string? description,
+            Guid? categoryId,
+            StudySettings settings,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var existing = Items.FirstOrDefault(x => x.Id == id);
+            if (existing is null)
+            {
+                return Task.FromResult<StudySet?>(null);
+            }
+
+            existing.Update(name, description, categoryId, settings);
             return Task.FromResult<StudySet?>(existing);
         }
 

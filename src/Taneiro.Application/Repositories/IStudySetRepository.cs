@@ -1,4 +1,5 @@
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.ValueObjects;
 
 namespace Taneiro.Application.Repositories;
 
@@ -14,6 +15,14 @@ public interface IStudySetRepository
     Task<StudySet?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<StudySet?> UpdateAsync(Guid id, string name, string? description, CancellationToken cancellationToken = default);
+
+    Task<StudySet?> UpdateAsync(
+        Guid id,
+        string name,
+        string? description,
+        Guid? categoryId,
+        StudySettings settings,
+        CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

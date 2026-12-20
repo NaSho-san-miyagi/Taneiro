@@ -6,9 +6,11 @@ using System.Windows;
 using Taneiro.App.Navigation;
 using Taneiro.App.Services;
 using Taneiro.App.ViewModels;
+using Taneiro.App.ViewModels.Dialogs;
 using Taneiro.App.ViewModels.Pages;
 using Taneiro.App.Views;
 using Taneiro.Application.Repositories;
+using Taneiro.Application.UseCases.Categories;
 using Taneiro.Application.UseCases.StudySets;
 using Taneiro.Infrastructure.Data;
 using Taneiro.Infrastructure.Repositories;
@@ -36,11 +38,23 @@ public partial class App : System.Windows.Application
                 services.AddTransient<DatabaseInitializer>();
 
                 services.AddSingleton<IStudySetRepository, StudySetRepository>();
+                services.AddSingleton<ICategoryRepository, CategoryRepository>();
+
                 services.AddTransient<CreateStudySetUseCase>();
                 services.AddTransient<GetStudySetsUseCase>();
                 services.AddTransient<GetStudySetByIdUseCase>();
                 services.AddTransient<UpdateStudySetUseCase>();
+                services.AddTransient<UpdateStudySetCategoryUseCase>();
+                services.AddTransient<UpdateStudySetSettingsUseCase>();
                 services.AddTransient<DeleteStudySetUseCase>();
+
+                services.AddTransient<CreateCategoryUseCase>();
+                services.AddTransient<GetCategoriesUseCase>();
+                services.AddTransient<GetCategoryByIdUseCase>();
+                services.AddTransient<UpdateCategoryUseCase>();
+                services.AddTransient<DeleteCategoryUseCase>();
+
+                services.AddTransient<CategoryManagerViewModel>();
 
                 services.AddSingleton<INavigationService, NavigationService>();
                 services.AddSingleton<IThemeService, ThemeService>();

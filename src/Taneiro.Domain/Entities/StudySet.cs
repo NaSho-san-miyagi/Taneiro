@@ -1,3 +1,5 @@
+using Taneiro.Domain.ValueObjects;
+
 namespace Taneiro.Domain.Entities;
 
 /// <summary>
@@ -11,13 +13,20 @@ public sealed class StudySet
     private StudySet()
     {
         Name = string.Empty;
+        Settings = StudySettings.Default;
     }
 
-    public StudySet(string name, string? description = null)
+    public StudySet(
+        string name,
+        string? description = null,
+        Guid? categoryId = null,
+        StudySettings? settings = null)
     {
         Id = Guid.NewGuid();
         Name = ValidateName(name);
         Description = ValidateDescription(description);
+        CategoryId = ValidateCategoryId(categoryId);
+        Settings = settings ?? StudySettings.Default;
 
         var utcNow = DateTime.UtcNow;
         CreatedAtUtc = utcNow;
@@ -30,6 +39,12 @@ public sealed class StudySet
 
     public string? Description { get; private set; }
 
+    public Guid? CategoryId { get; private set; }
+
+    public Category? Category { get; private set; }
+
+    public StudySettings Settings { get; private set; }
+
     public DateTime CreatedAtUtc { get; private set; }
 
     public DateTime UpdatedAtUtc { get; private set; }
@@ -39,6 +54,27 @@ public sealed class StudySet
         Name = ValidateName(name);
         Description = ValidateDescription(description);
         UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void Update(string name, string? description, Guid? categoryId, StudySettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Name = ValidateName(name);
+        Description = ValidateDescription(description);
+        CategoryId = ValidateCategoryId(categoryId);
+        Settings = settings;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    private static Guid? ValidateCategoryId(Guid? categoryId)
+    {
+        if (categoryId == Guid.Empty)
+        {
+            throw new ArgumentException("カテゴリIDが空のGUIDです。", nameof(categoryId));
+        }
+
+        return categoryId;
     }
 
     private static string ValidateName(string name)
@@ -73,4 +109,3 @@ public sealed class StudySet
         return trimmed;
     }
 }
-

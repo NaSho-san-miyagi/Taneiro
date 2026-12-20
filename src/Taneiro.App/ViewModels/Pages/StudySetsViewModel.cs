@@ -4,8 +4,10 @@ using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using Taneiro.App.Services;
 using Taneiro.Application.Common;
+using Taneiro.Application.UseCases.Categories;
 using Taneiro.Application.UseCases.StudySets;
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.ValueObjects;
 
 namespace Taneiro.App.ViewModels.Pages;
 
@@ -15,7 +17,10 @@ public sealed partial class StudySetsViewModel : BaseViewModel
     private readonly GetStudySetsUseCase _getStudySetsUseCase;
     private readonly GetStudySetByIdUseCase _getStudySetByIdUseCase;
     private readonly UpdateStudySetUseCase _updateStudySetUseCase;
+    private readonly UpdateStudySetCategoryUseCase _updateStudySetCategoryUseCase;
+    private readonly UpdateStudySetSettingsUseCase _updateStudySetSettingsUseCase;
     private readonly DeleteStudySetUseCase _deleteStudySetUseCase;
+    private readonly GetCategoriesUseCase _getCategoriesUseCase;
     private readonly IDialogService _dialogService;
     private readonly ILogger<StudySetsViewModel> _logger;
 
@@ -30,6 +35,7 @@ public sealed partial class StudySetsViewModel : BaseViewModel
     [NotifyCanExecuteChangedFor(nameof(CreateStudySetCommand))]
     [NotifyCanExecuteChangedFor(nameof(EditStudySetCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteStudySetCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ManageCategoriesCommand))]
     private bool _isLoading;
 
     [ObservableProperty]
@@ -39,6 +45,7 @@ public sealed partial class StudySetsViewModel : BaseViewModel
     [NotifyCanExecuteChangedFor(nameof(CreateStudySetCommand))]
     [NotifyCanExecuteChangedFor(nameof(EditStudySetCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteStudySetCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ManageCategoriesCommand))]
     private bool _isOperating;
 
     [ObservableProperty]
@@ -54,7 +61,10 @@ public sealed partial class StudySetsViewModel : BaseViewModel
         GetStudySetsUseCase getStudySetsUseCase,
         GetStudySetByIdUseCase getStudySetByIdUseCase,
         UpdateStudySetUseCase updateStudySetUseCase,
+        UpdateStudySetCategoryUseCase updateStudySetCategoryUseCase,
+        UpdateStudySetSettingsUseCase updateStudySetSettingsUseCase,
         DeleteStudySetUseCase deleteStudySetUseCase,
+        GetCategoriesUseCase getCategoriesUseCase,
         IDialogService dialogService,
         ILogger<StudySetsViewModel> logger)
     {
@@ -62,7 +72,10 @@ public sealed partial class StudySetsViewModel : BaseViewModel
         _getStudySetsUseCase = getStudySetsUseCase ?? throw new ArgumentNullException(nameof(getStudySetsUseCase));
         _getStudySetByIdUseCase = getStudySetByIdUseCase ?? throw new ArgumentNullException(nameof(getStudySetByIdUseCase));
         _updateStudySetUseCase = updateStudySetUseCase ?? throw new ArgumentNullException(nameof(updateStudySetUseCase));
+        _updateStudySetCategoryUseCase = updateStudySetCategoryUseCase ?? throw new ArgumentNullException(nameof(updateStudySetCategoryUseCase));
+        _updateStudySetSettingsUseCase = updateStudySetSettingsUseCase ?? throw new ArgumentNullException(nameof(updateStudySetSettingsUseCase));
         _deleteStudySetUseCase = deleteStudySetUseCase ?? throw new ArgumentNullException(nameof(deleteStudySetUseCase));
+        _getCategoriesUseCase = getCategoriesUseCase ?? throw new ArgumentNullException(nameof(getCategoriesUseCase));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -134,24 +147,85 @@ public sealed partial class StudySetsViewModel : BaseViewModel
     private Task ReloadAsync() => LoadStudySetsAsync();
 
     [RelayCommand(CanExecute = nameof(CanExecuteActions))]
+    private async Task ManageCategoriesAsync()
+    {
+        var changed = await _dialogService.ShowCategoryManagerDialogAsync();
+        if (changed)
+        {
+            await LoadStudySetsAsync();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExecuteActions))]
     private async Task CreateStudySetAsync()
     {
-        var saved = await _dialogService.ShowCreateStudySetDialogAsync(async (name, description) =>
+        IReadOnlyList<Category> categories;
+        IsOperating = true;
+        try
         {
-            try
+            categories = await _getCategoriesUseCase.ExecuteAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "カテゴリ一覧の取得に失敗しました。");
+            HasError = true;
+            ErrorMessage = "カテゴリ情報の読み込みに失敗しました。再度お試しください。";
+            return;
+        }
+        finally
+        {
+            IsOperating = false;
+        }
+
+        var saved = await _dialogService.ShowCreateStudySetDialogAsync(
+            categories,
+            async request =>
             {
-                return await _createStudySetUseCase.ExecuteAsync(new CreateStudySetInput(name, description));
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "学習セットの作成中に予期しないエラーが発生しました。");
-                return Result<StudySet>.NotFound("学習セットの保存に失敗しました。しばらくしてから再度お試しください。");
-            }
-        });
+                var createResult = await _createStudySetUseCase.ExecuteAsync(
+                    new CreateStudySetInput(request.Name, request.Description));
+                if (!createResult.IsSuccess || createResult.Value is null)
+                {
+                    return createResult;
+                }
+
+                var createdId = createResult.Value.Id;
+                Result<StudySet> finalResult = createResult;
+
+                if (request.CategoryId.HasValue)
+                {
+                    var categoryResult = await _updateStudySetCategoryUseCase.ExecuteAsync(
+                        createdId,
+                        request.CategoryId);
+                    if (!categoryResult.IsSuccess)
+                    {
+                        return categoryResult;
+                    }
+
+                    finalResult = categoryResult;
+                }
+
+                if (request.Settings != StudySettings.Default)
+                {
+                    var settingsResult = await _updateStudySetSettingsUseCase.ExecuteAsync(
+                        new UpdateStudySetSettingsInput(
+                            createdId,
+                            request.Settings.DefaultQuestionCount,
+                            request.Settings.QuestionOrder,
+                            request.Settings.TimeLimitSeconds));
+                    if (!settingsResult.IsSuccess)
+                    {
+                        return settingsResult;
+                    }
+
+                    finalResult = settingsResult;
+                }
+
+                return finalResult;
+            });
 
         if (saved)
         {
@@ -169,10 +243,12 @@ public sealed partial class StudySetsViewModel : BaseViewModel
 
         IsOperating = true;
         StudySet? target;
+        IReadOnlyList<Category> categories;
 
         try
         {
             target = await _getStudySetByIdUseCase.ExecuteAsync(item.Id);
+            categories = await _getCategoriesUseCase.ExecuteAsync();
         }
         catch (OperationCanceledException)
         {
@@ -200,22 +276,32 @@ public sealed partial class StudySetsViewModel : BaseViewModel
         var updated = await _dialogService.ShowEditStudySetDialogAsync(
             target.Name,
             target.Description,
-            async (name, description) =>
+            target.CategoryId,
+            target.Settings,
+            categories,
+            async request =>
             {
-                try
+                var updateResult = await _updateStudySetUseCase.ExecuteAsync(
+                    new UpdateStudySetInput(target.Id, request.Name, request.Description));
+                if (!updateResult.IsSuccess)
                 {
-                    return await _updateStudySetUseCase.ExecuteAsync(
-                        new UpdateStudySetInput(target.Id, name, description));
+                    return updateResult;
                 }
-                catch (OperationCanceledException)
+
+                var categoryResult = await _updateStudySetCategoryUseCase.ExecuteAsync(
+                    target.Id,
+                    request.CategoryId);
+                if (!categoryResult.IsSuccess)
                 {
-                    throw;
+                    return categoryResult;
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "学習セットの更新中に予期しないエラーが発生しました。StudySetId: {StudySetId}", target.Id);
-                    return Result<StudySet>.NotFound("学習セットの更新に失敗しました。しばらくしてから再度お試しください。");
-                }
+
+                return await _updateStudySetSettingsUseCase.ExecuteAsync(
+                    new UpdateStudySetSettingsInput(
+                        target.Id,
+                        request.Settings.DefaultQuestionCount,
+                        request.Settings.QuestionOrder,
+                        request.Settings.TimeLimitSeconds));
             });
 
         if (updated)

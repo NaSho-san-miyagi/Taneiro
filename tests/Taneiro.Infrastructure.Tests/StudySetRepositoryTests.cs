@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Taneiro.Application.Repositories;
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.Enums;
+using Taneiro.Domain.ValueObjects;
 using Taneiro.Infrastructure.Data;
 using Taneiro.Infrastructure.Repositories;
 
@@ -168,6 +170,65 @@ public sealed class StudySetRepositoryTests : IAsyncLifetime
         Assert.Equal(studySet.Id, loaded.Id);
         Assert.Equal("永続化テスト", loaded.Name);
         Assert.Equal("再接続確認", loaded.Description);
+    }
+
+    [Fact]
+    public async Task CreateAndLoad_PreservesCategoryAndStudySettings()
+    {
+        var repository = _serviceProvider.GetRequiredService<IStudySetRepository>();
+        var englishCategoryId = SystemCategoryDefinitions.All.First(x => x.Name == "英語").Id;
+        var settings = new StudySettings(25, QuestionOrder.Random, 600);
+
+        var studySet = new StudySet("TOEIC 単語", "頻出", englishCategoryId, settings);
+        await repository.CreateAsync(studySet);
+
+        var loaded = await repository.GetByIdAsync(studySet.Id);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(englishCategoryId, loaded.CategoryId);
+        Assert.NotNull(loaded.Category);
+        Assert.Equal("英語", loaded.Category.Name);
+        Assert.Equal(settings, loaded.Settings);
+    }
+
+    [Fact]
+    public async Task LegacyUpdateAsync_PreservesCategoryAndSettings()
+    {
+        var repository = _serviceProvider.GetRequiredService<IStudySetRepository>();
+        var mathCategoryId = SystemCategoryDefinitions.All.First(x => x.Name == "数学").Id;
+        var settings = new StudySettings(15, QuestionOrder.Random, 300);
+
+        var created = await repository.CreateAsync(new StudySet("数学I", "旧説明", mathCategoryId, settings));
+
+        var updated = await repository.UpdateAsync(created.Id, "数学IA", "新説明");
+
+        Assert.NotNull(updated);
+        Assert.Equal("数学IA", updated.Name);
+        Assert.Equal("新説明", updated.Description);
+        Assert.Equal(mathCategoryId, updated.CategoryId);
+        Assert.Equal(settings, updated.Settings);
+    }
+
+    [Fact]
+    public async Task ExtendedUpdateAsync_UpdatesCategoryAndSettings()
+    {
+        var repository = _serviceProvider.GetRequiredService<IStudySetRepository>();
+        var created = await repository.CreateAsync(new StudySet("初期セット"));
+        var scienceCategoryId = SystemCategoryDefinitions.All.First(x => x.Name == "理科").Id;
+        var newSettings = new StudySettings(40, QuestionOrder.Random, 900);
+
+        var updated = await repository.UpdateAsync(
+            created.Id,
+            "物理基礎",
+            "力学",
+            scienceCategoryId,
+            newSettings);
+
+        Assert.NotNull(updated);
+        Assert.Equal("物理基礎", updated.Name);
+        Assert.Equal(scienceCategoryId, updated.CategoryId);
+        Assert.Equal("理科", updated.Category?.Name);
+        Assert.Equal(newSettings, updated.Settings);
     }
 }
 

@@ -1,7 +1,10 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.Enums;
 using Taneiro.Infrastructure.Data;
 
 namespace Taneiro.Infrastructure.Tests;
@@ -45,6 +48,7 @@ public sealed class SqliteDatabaseTests : IDisposable
         var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync()).ToList();
 
         Assert.Contains("20261208000000_InitialCreate", appliedMigrations);
+        Assert.Contains("20261220000000_AddCategoryAndStudySettings", appliedMigrations);
         Assert.Empty(pendingMigrations);
     }
 
@@ -130,6 +134,87 @@ public sealed class SqliteDatabaseTests : IDisposable
         command.Parameters.AddWithValue("$now", DateTime.UtcNow.ToString("O"));
 
         await Assert.ThrowsAsync<SqliteException>(() => command.ExecuteNonQueryAsync());
+    }
+
+    [Fact]
+    public async Task InitializeAsync_Seeds11SystemCategoriesIdempotentlyAndRestoresMissing()
+    {
+        var initializer = _serviceProvider.GetRequiredService<DatabaseInitializer>();
+        await initializer.InitializeAsync();
+        await initializer.InitializeAsync();
+
+        await using (var scope = _serviceProvider.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<TaneiroDbContext>();
+            var categories = await dbContext.Categories.AsNoTracking().ToListAsync();
+
+            Assert.Equal(11, categories.Count);
+            Assert.All(categories, c => Assert.True(c.IsSystem));
+
+            // 1件欠損させた上で再初期化し、不足分のみ補完されること、およびユーザーカテゴリが保持されることを確認
+            var target = categories.First();
+            await dbContext.Categories.Where(x => x.Id == target.Id).ExecuteDeleteAsync();
+            dbContext.Categories.Add(new Category("ユーザー独自"));
+            await dbContext.SaveChangesAsync();
+        }
+
+        await initializer.InitializeAsync();
+
+        await using (var verifyScope = _serviceProvider.CreateAsyncScope())
+        {
+            var dbContext = verifyScope.ServiceProvider.GetRequiredService<TaneiroDbContext>();
+            var categories = await dbContext.Categories.AsNoTracking().ToListAsync();
+
+            Assert.Equal(12, categories.Count);
+            Assert.Equal(11, categories.Count(c => c.IsSystem));
+            Assert.Single(categories, c => !c.IsSystem && c.Name == "ユーザー独自");
+        }
+    }
+
+    [Fact]
+    public async Task InitializeAsync_UpgradesFromInitialCreatePreservingExistingStudySets()
+    {
+        DatabasePathProvider.EnsureDirectoryExists(_databasePath);
+
+        await using (var initialScope = _serviceProvider.CreateAsyncScope())
+        {
+            var dbContext = initialScope.ServiceProvider.GetRequiredService<TaneiroDbContext>();
+            var migrator = dbContext.GetService<IMigrator>();
+            await migrator.MigrateAsync("20261208000000_InitialCreate");
+
+            await using var connection = new SqliteConnection(DatabasePathProvider.BuildConnectionString(_databasePath));
+            await connection.OpenAsync();
+            await using var insertCommand = connection.CreateCommand();
+            insertCommand.CommandText = """
+                INSERT INTO StudySets (Id, Name, Description, CreatedAtUtc, UpdatedAtUtc)
+                VALUES ($id, '既存セット', 'Phase 3-3 データ', $now, $now);
+                """;
+            insertCommand.Parameters.AddWithValue("$id", Guid.NewGuid().ToString());
+            insertCommand.Parameters.AddWithValue("$now", DateTime.UtcNow.ToString("O"));
+            await insertCommand.ExecuteNonQueryAsync();
+        }
+
+        var initializer = _serviceProvider.GetRequiredService<DatabaseInitializer>();
+        await initializer.InitializeAsync();
+
+        await using var verifyScope = _serviceProvider.CreateAsyncScope();
+        var verifyContext = verifyScope.ServiceProvider.GetRequiredService<TaneiroDbContext>();
+
+        var loaded = await verifyContext.StudySets.AsNoTracking().SingleAsync();
+        Assert.Equal("既存セット", loaded.Name);
+        Assert.Equal("Phase 3-3 データ", loaded.Description);
+        Assert.Null(loaded.CategoryId);
+        Assert.Equal(10, loaded.Settings.DefaultQuestionCount);
+        Assert.Equal(QuestionOrder.Sequential, loaded.Settings.QuestionOrder);
+        Assert.Null(loaded.Settings.TimeLimitSeconds);
+
+        // Down / Up 整合性の確認
+        var verifyMigrator = verifyContext.GetService<IMigrator>();
+        await verifyMigrator.MigrateAsync("20261208000000_InitialCreate");
+        await verifyMigrator.MigrateAsync();
+
+        var afterRoundTrip = await verifyContext.StudySets.AsNoTracking().SingleAsync();
+        Assert.Equal("既存セット", afterRoundTrip.Name);
     }
 
     public void Dispose()

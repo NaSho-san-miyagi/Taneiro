@@ -15,6 +15,8 @@ public sealed class TaneiroDbContext : DbContext
 
     public DbSet<StudySet> StudySets => Set<StudySet>();
 
+    public DbSet<Category> Categories => Set<Category>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Taneiro.Application.Repositories;
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.ValueObjects;
 using Taneiro.Infrastructure.Data;
 
 namespace Taneiro.Infrastructure.Repositories;
@@ -25,6 +26,11 @@ public sealed class StudySetRepository : IStudySetRepository
         dbContext.StudySets.Add(studySet);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        if (studySet.CategoryId.HasValue)
+        {
+            await dbContext.Entry(studySet).Reference(x => x.Category).LoadAsync(cancellationToken);
+        }
+
         return studySet;
     }
 
@@ -34,6 +40,7 @@ public sealed class StudySetRepository : IStudySetRepository
 
         return await dbContext.StudySets
             .AsNoTracking()
+            .Include(x => x.Category)
             .OrderByDescending(x => x.CreatedAtUtc)
             .ThenByDescending(x => x.Id)
             .ToListAsync(cancellationToken);
@@ -45,6 +52,7 @@ public sealed class StudySetRepository : IStudySetRepository
 
         return await dbContext.StudySets
             .AsNoTracking()
+            .Include(x => x.Category)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
@@ -67,6 +75,42 @@ public sealed class StudySetRepository : IStudySetRepository
         studySet.Update(name, description);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        if (studySet.CategoryId.HasValue)
+        {
+            await dbContext.Entry(studySet).Reference(x => x.Category).LoadAsync(cancellationToken);
+        }
+
+        return studySet;
+    }
+
+    public async Task<StudySet?> UpdateAsync(
+        Guid id,
+        string name,
+        string? description,
+        Guid? categoryId,
+        StudySettings settings,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var studySet = await dbContext.StudySets
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (studySet is null)
+        {
+            return null;
+        }
+
+        studySet.Update(name, description, categoryId, settings);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (studySet.CategoryId.HasValue)
+        {
+            await dbContext.Entry(studySet).Reference(x => x.Category).LoadAsync(cancellationToken);
+        }
+
         return studySet;
     }
 
@@ -88,4 +132,3 @@ public sealed class StudySetRepository : IStudySetRepository
         return true;
     }
 }
-

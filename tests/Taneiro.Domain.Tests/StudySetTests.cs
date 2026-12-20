@@ -1,4 +1,6 @@
 using Taneiro.Domain.Entities;
+using Taneiro.Domain.Enums;
+using Taneiro.Domain.ValueObjects;
 
 namespace Taneiro.Domain.Tests;
 
@@ -86,6 +88,48 @@ public sealed class StudySetTests
         var tooLongDescription = new string('a', StudySet.DescriptionMaxLength + 1);
 
         Assert.Throws<ArgumentException>(() => studySet.Update("有効な名前", tooLongDescription));
+    }
+
+    [Fact]
+    public void Constructor_DefaultsCategoryIdToNullAndSettingsToDefault()
+    {
+        var studySet = new StudySet("基本セット");
+
+        Assert.Null(studySet.CategoryId);
+        Assert.Equal(StudySettings.Default, studySet.Settings);
+    }
+
+    [Fact]
+    public void Constructor_WithCategoryAndSettings_SetsAllProperties()
+    {
+        var categoryId = Guid.NewGuid();
+        var settings = new StudySettings(25, QuestionOrder.Random, 600);
+
+        var studySet = new StudySet("TOEIC", "単語", categoryId, settings);
+
+        Assert.Equal(categoryId, studySet.CategoryId);
+        Assert.Equal(settings, studySet.Settings);
+    }
+
+    [Fact]
+    public void Constructor_ThrowsWhenCategoryIdIsEmptyGuid()
+    {
+        Assert.Throws<ArgumentException>(() => new StudySet("テスト", null, Guid.Empty));
+    }
+
+    [Fact]
+    public void Update_WithCategoryAndSettings_UpdatesProperties()
+    {
+        var studySet = new StudySet("初期", "説明");
+        var newCategoryId = Guid.NewGuid();
+        var newSettings = new StudySettings(30, QuestionOrder.Random, 300);
+
+        studySet.Update("更新後", "新説明", newCategoryId, newSettings);
+
+        Assert.Equal("更新後", studySet.Name);
+        Assert.Equal("新説明", studySet.Description);
+        Assert.Equal(newCategoryId, studySet.CategoryId);
+        Assert.Equal(newSettings, studySet.Settings);
     }
 }
 
